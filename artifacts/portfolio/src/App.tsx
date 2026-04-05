@@ -1,131 +1,215 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
 import { FaYoutube, FaTiktok, FaDiscord } from "react-icons/fa";
+import { ChevronRight } from "lucide-react";
 
-const queryClient = new QueryClient();
+const BASE = import.meta.env.BASE_URL;
 
-function SocialCard({ href, icon: Icon, title, description }: { href: string, icon: any, title: string, description: string }) {
+function Tag({ label }: { label: string }) {
+  return (
+    <span style={{
+      display: "inline-flex",
+      alignItems: "center",
+      padding: "4px 14px",
+      borderRadius: "999px",
+      border: "1px solid rgba(255,255,255,0.15)",
+      fontSize: "13px",
+      color: "rgba(255,255,255,0.6)",
+      background: "transparent",
+    }}>
+      {label}
+    </span>
+  );
+}
+
+interface SocialRowProps {
+  href: string;
+  icon: React.ReactNode;
+  iconBg: string;
+  platform: string;
+  handle: string;
+}
+
+function SocialRow({ href, icon, iconBg, platform, handle }: SocialRowProps) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative flex flex-col items-start gap-4 p-6 rounded-xl bg-card border border-card-border hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 hover-glow overflow-hidden"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "16px",
+        padding: "16px 20px",
+        borderRadius: "12px",
+        background: "rgba(255,255,255,0.05)",
+        border: "1px solid rgba(255,255,255,0.1)",
+        textDecoration: "none",
+        transition: "background 0.2s, border-color 0.2s",
+        cursor: "pointer",
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.09)";
+        (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.2)";
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLAnchorElement).style.background = "rgba(255,255,255,0.05)";
+        (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,255,255,0.1)";
+      }}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-      <div className="p-3 rounded-lg bg-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
-        <Icon className="w-6 h-6" />
+      <div style={{
+        width: "40px",
+        height: "40px",
+        borderRadius: "10px",
+        background: iconBg,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        fontSize: "20px",
+        color: "#fff",
+      }}>
+        {icon}
       </div>
-      <div>
-        <h3 className="font-semibold text-lg tracking-tight mb-1">{title}</h3>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <div style={{ flex: 1 }}>
+        <div style={{ color: "#fff", fontWeight: 600, fontSize: "15px", lineHeight: 1.3 }}>{platform}</div>
+        <div style={{ color: "rgba(255,255,255,0.45)", fontSize: "13px", marginTop: "2px" }}>{handle}</div>
       </div>
+      <ChevronRight size={18} color="rgba(255,255,255,0.3)" />
     </a>
   );
 }
 
-function Home() {
+export default function App() {
   return (
-    <div className="min-h-screen w-full flex flex-col relative selection:bg-primary/30">
-      {/* Abstract subtle background element */}
-      <div className="absolute top-0 inset-x-0 h-[500px] bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
-      
-      <main className="flex-1 w-full max-w-4xl mx-auto px-6 py-24 md:py-32 flex flex-col gap-24 relative z-10">
-        
-        {/* Hero Section */}
-        <section className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary border border-border w-fit text-xs font-medium text-muted-foreground">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Content Creator & Developer
-          </div>
-          
-          <div className="flex flex-col gap-4">
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
-              I'm <span className="text-white">YourOrdinaryBean</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed">
-              Minecraft survival gameplay, redstone logic, and command block contraptions. 
-              By day, a web developer and programmer. 
-            </p>
-          </div>
-        </section>
+    <div style={{
+      minHeight: "100vh",
+      background: "#000",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "flex-start",
+      padding: "60px 20px 40px",
+      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    }}>
+      <div style={{ width: "100%", maxWidth: "440px", display: "flex", flexDirection: "column", alignItems: "center", gap: "0" }}>
 
-        {/* Separator */}
-        <div className="h-px w-full bg-border" />
+        {/* Profile picture */}
+        <img
+          src={`${BASE}pfp.png`}
+          alt="Bean"
+          style={{
+            width: "110px",
+            height: "110px",
+            borderRadius: "24px",
+            objectFit: "cover",
+            marginBottom: "18px",
+          }}
+        />
 
-        {/* Socials Section */}
-        <section className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-white">Connect</h2>
-            <p className="text-muted-foreground">Find my content and join the community.</p>
-          </div>
+        {/* Name */}
+        <h1 style={{
+          color: "#fff",
+          fontWeight: 700,
+          fontSize: "26px",
+          margin: "0 0 6px",
+          letterSpacing: "-0.3px",
+        }}>
+          Bean
+        </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <SocialCard 
-              href="https://www.youtube.com/@YourOrdinaryBean" 
-              icon={FaYoutube} 
-              title="YouTube" 
-              description="Long-form survival series and technical redstone builds."
-            />
-            <SocialCard 
-              href="https://www.tiktok.com/@yourordinarybean" 
-              icon={FaTiktok} 
-              title="TikTok" 
-              description="Short, snappy Minecraft tips and contraption showcases."
-            />
-            <SocialCard 
-              href="https://discord.gg/yuqeZK7xSu" 
-              icon={FaDiscord} 
-              title="Bean & Co. Discord" 
-              description="Join the community server to chat and share builds."
-            />
-            <div className="flex flex-col items-start gap-4 p-6 rounded-xl bg-card border border-card-border overflow-hidden">
-              <div className="p-3 rounded-lg bg-secondary text-primary">
-                <FaDiscord className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg tracking-tight mb-1">Discord Handle</h3>
-                <p className="text-sm font-mono text-muted-foreground bg-secondary px-2 py-1 rounded w-fit mt-2">@YourOrdinaryBean</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Subtitle */}
+        <p style={{
+          color: "rgba(255,255,255,0.4)",
+          fontSize: "11px",
+          fontWeight: 600,
+          letterSpacing: "1.5px",
+          textTransform: "uppercase",
+          margin: "0 0 20px",
+          textAlign: "center",
+        }}>
+          Minecraft Content Creator &amp; Web Developer
+        </p>
 
-      </main>
+        {/* Bio */}
+        <p style={{
+          color: "rgba(255,255,255,0.55)",
+          fontSize: "14px",
+          lineHeight: 1.6,
+          textAlign: "center",
+          margin: "0 0 22px",
+          maxWidth: "360px",
+        }}>
+          I make videos around survival Minecraft and cool redstone &amp; command block contraptions. I also build websites and write code.
+        </p>
 
-      <footer className="w-full py-8 border-t border-border mt-auto relative z-10">
-        <div className="max-w-4xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} YourOrdinaryBean. All rights reserved.</p>
-          <p>Built by Bean.</p>
+        {/* Tags */}
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "8px",
+          justifyContent: "center",
+          marginBottom: "32px",
+        }}>
+          <Tag label="Minecraft Survival" />
+          <Tag label="Redstone" />
+          <Tag label="Command Blocks" />
+          <Tag label="Web Dev" />
         </div>
-      </footer>
+
+        {/* Divider */}
+        <div style={{
+          width: "100%",
+          height: "1px",
+          background: "rgba(255,255,255,0.1)",
+          marginBottom: "20px",
+        }} />
+
+        {/* Social rows */}
+        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px" }}>
+          <SocialRow
+            href="https://www.youtube.com/@YourOrdinaryBean"
+            icon={<FaYoutube />}
+            iconBg="#FF0000"
+            platform="YouTube"
+            handle="@YourOrdinaryBean"
+          />
+          <SocialRow
+            href="https://www.tiktok.com/@yourordinarybean"
+            icon={<FaTiktok />}
+            iconBg="#111"
+            platform="TikTok"
+            handle="@yourordinarybean"
+          />
+          <SocialRow
+            href="https://discord.gg/yuqeZK7xSu"
+            icon={<FaDiscord />}
+            iconBg="#5865F2"
+            platform="Discord Server"
+            handle="Bean & Co."
+          />
+        </div>
+
+        {/* Discord handle line */}
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          color: "rgba(255,255,255,0.5)",
+          fontSize: "14px",
+          marginBottom: "40px",
+        }}>
+          <FaDiscord color="#5865F2" size={16} />
+          <span>Discord: <strong style={{ color: "rgba(255,255,255,0.75)" }}>@YourOrdinaryBean</strong></span>
+        </div>
+
+        {/* Footer */}
+        <p style={{
+          color: "rgba(255,255,255,0.2)",
+          fontSize: "13px",
+          margin: 0,
+        }}>
+          Website made by Bean
+        </p>
+      </div>
     </div>
   );
 }
-
-function Router() {
-  return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-
-function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
-}
-
-export default App;
