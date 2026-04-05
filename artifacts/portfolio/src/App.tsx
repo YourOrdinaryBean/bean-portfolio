@@ -151,6 +151,7 @@ export default function App() {
           <Tag label="Redstone" />
           <Tag label="Command Blocks" />
           <Tag label="Web Dev" />
+          <Tag label="Programmer" />
         </div>
 
         {/* Divider */}
