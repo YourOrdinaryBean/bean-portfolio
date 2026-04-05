@@ -13,41 +13,85 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Entrance animations ─────────────────── */
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse-ring {
-  0%, 100% {
-    box-shadow: 0 0 0 0px rgba(74, 222, 128, 0.4), 0 0 20px rgba(74, 222, 128, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.1), 0 0 30px rgba(74, 222, 128, 0.25);
-  }
+.fade-in-1 { animation: fadeInUp 0.65s ease 0.0s both; }
+.fade-in-2 { animation: fadeInUp 0.65s ease 0.12s both; }
+.fade-in-3 { animation: fadeInUp 0.65s ease 0.22s both; }
+.fade-in-4 { animation: fadeInUp 0.65s ease 0.32s both; }
+.fade-in-5 { animation: fadeInUp 0.65s ease 0.42s both; }
+.fade-in-6 { animation: fadeInUp 0.65s ease 0.52s both; }
+
+/* ── Profile picture rotating border ─────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
+.pfp-outer {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 28px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pfp-spin-bg {
+  position: absolute;
+  inset: -30px;
+  background: conic-gradient(from 0deg, #4ade80, #60a5fa, #a855f7, #f472b6, #fb923c, #4ade80);
+  animation: spin 3.5s linear infinite;
+}
+
+.pfp-img {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: 24px;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* ── Animated gradient name ──────────────── */
+@keyframes gradient-pan {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.name-gradient {
+  background: linear-gradient(90deg, #4ade80, #60a5fa, #c084fc, #f472b6, #4ade80);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-pan 5s ease infinite;
+}
+
+/* ── Typewriter cursor blink ─────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 0.85s step-start infinite;
+  color: #4ade80;
+  -webkit-text-fill-color: #4ade80;
+  font-weight: 300;
+  margin-left: 1px;
+}
+
+/* ── Status dot pulse ────────────────────── */
 @keyframes dot-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
-
-.fade-in-1 { animation: fadeInUp 0.6s ease forwards; opacity: 0; }
-.fade-in-2 { animation: fadeInUp 0.6s ease 0.1s forwards; opacity: 0; }
-.fade-in-3 { animation: fadeInUp 0.6s ease 0.2s forwards; opacity: 0; }
-.fade-in-4 { animation: fadeInUp 0.6s ease 0.3s forwards; opacity: 0; }
-.fade-in-5 { animation: fadeInUp 0.6s ease 0.4s forwards; opacity: 0; }
-.fade-in-6 { animation: fadeInUp 0.6s ease 0.5s forwards; opacity: 0; }
-
-.pfp-ring {
-  border: 2px solid rgba(74, 222, 128, 0.6);
-  animation: pulse-ring 3s ease-in-out infinite;
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 5px rgba(74,222,128,0); }
 }
 
 .status-dot {
@@ -56,10 +100,11 @@ body {
   height: 7px;
   border-radius: 50%;
   background: #4ade80;
-  animation: dot-pulse 2.5s ease-in-out infinite;
   flex-shrink: 0;
+  animation: dot-pulse 2s ease-in-out infinite;
 }
 
+/* ── Social rows ─────────────────────────── */
 .social-row {
   display: flex;
   align-items: center;
@@ -69,17 +114,18 @@ body {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.08);
   text-decoration: none;
-  transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
   cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .social-row:hover {
   background: rgba(255,255,255,0.08);
   border-color: rgba(255,255,255,0.18);
-  transform: translateX(4px);
-  box-shadow: -4px 0 0 0 rgba(74, 222, 128, 0.5);
+  box-shadow: -4px 0 0 0 rgba(74,222,128,0.55), 0 8px 32px rgba(0,0,0,0.4);
 }
 
+/* ── Tag pills ───────────────────────────── */
 .tag-pill {
   display: inline-flex;
   align-items: center;
@@ -89,11 +135,13 @@ body {
   font-size: 12px;
   color: rgba(255,255,255,0.55);
   background: rgba(255,255,255,0.03);
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+  cursor: default;
 }
 
 .tag-pill:hover {
-  border-color: rgba(74, 222, 128, 0.4);
-  color: rgba(74, 222, 128, 0.9);
-  background: rgba(74, 222, 128, 0.06);
+  border-color: rgba(74,222,128,0.5);
+  color: rgba(74,222,128,0.95);
+  background: rgba(74,222,128,0.07);
+  box-shadow: 0 0 10px rgba(74,222,128,0.15);
 }

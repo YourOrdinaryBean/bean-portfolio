@@ -1,12 +1,109 @@
+import { useEffect, useRef, useState } from "react";
 import { FaYoutube, FaTiktok, FaDiscord } from "react-icons/fa";
 import { ChevronRight } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 
+/* ── Floating particles canvas ──────────────────────────── */
+function ParticleCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    let animId: number;
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+
+    const particles = Array.from({ length: 60 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 1.8 + 0.3,
+      speed: Math.random() * 0.35 + 0.08,
+      opacity: Math.random() * 0.35 + 0.05,
+      drift: (Math.random() - 0.5) * 0.25,
+      hue: Math.random() > 0.6 ? "74,222,128" : "96,165,250", // green or blue
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.hue}, ${p.opacity})`;
+        ctx.fill();
+        p.y -= p.speed;
+        p.x += p.drift;
+        if (p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+        if (p.x < -5) p.x = canvas.width + 5;
+        if (p.x > canvas.width + 5) p.x = -5;
+      }
+      animId = requestAnimationFrame(draw);
+    }
+
+    draw();
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas ref={canvasRef} style={{
+      position: "fixed",
+      top: 0, left: 0,
+      width: "100%", height: "100%",
+      pointerEvents: "none",
+      zIndex: 0,
+    }} />
+  );
+}
+
+/* ── Typewriter text ────────────────────────────────────── */
+function Typewriter({ text, delay = 600, speed = 38 }: { text: string; delay?: number; speed?: number }) {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const start = setTimeout(() => setStarted(true), delay);
+    return () => clearTimeout(start);
+  }, [delay]);
+
+  useEffect(() => {
+    if (!started) return;
+    let i = 0;
+    const iv = setInterval(() => {
+      if (i < text.length) {
+        setDisplayed(text.slice(0, i + 1));
+        i++;
+      } else {
+        setDone(true);
+        clearInterval(iv);
+      }
+    }, speed);
+    return () => clearInterval(iv);
+  }, [started, text, speed]);
+
+  return (
+    <span>
+      {displayed}
+      {!done && <span className="cursor-blink">|</span>}
+    </span>
+  );
+}
+
+/* ── Tag pill ───────────────────────────────────────────── */
 function Tag({ label }: { label: string }) {
   return <span className="tag-pill">{label}</span>;
 }
 
+/* ── Social row with 3-D tilt on hover ─────────────────── */
 interface SocialRowProps {
   href: string;
   icon: React.ReactNode;
@@ -14,17 +111,39 @@ interface SocialRowProps {
   iconGlow?: string;
   platform: string;
   handle: string;
-  delay?: string;
 }
 
-function SocialRow({ href, icon, iconBg, iconGlow, platform, handle, delay }: SocialRowProps) {
+function SocialRow({ href, icon, iconBg, iconGlow, platform, handle }: SocialRowProps) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [hovered, setHovered] = useState(false);
+
+  const onMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const rect = ref.current!.getBoundingClientRect();
+    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    setTilt({ x: rx, y: ry });
+  };
+
+  const onLeave = () => { setTilt({ x: 0, y: 0 }); setHovered(false); };
+  const onEnter = () => setHovered(true);
+
+  const ease = tilt.x === 0 && tilt.y === 0 ? "0.45s ease" : "0.08s ease";
+
   return (
     <a
+      ref={ref}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       className="social-row"
-      style={{ animationDelay: delay }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      onMouseEnter={onEnter}
+      style={{
+        transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) ${hovered ? "translateX(4px)" : ""}`,
+        transition: `transform ${ease}, background 0.2s, border-color 0.2s, box-shadow 0.2s`,
+      }}
     >
       <div style={{
         width: "42px",
@@ -37,8 +156,8 @@ function SocialRow({ href, icon, iconBg, iconGlow, platform, handle, delay }: So
         flexShrink: 0,
         fontSize: "20px",
         color: "#fff",
-        boxShadow: iconGlow ? `0 0 14px ${iconGlow}` : "none",
-        transition: "box-shadow 0.2s",
+        boxShadow: hovered && iconGlow ? `0 0 18px ${iconGlow}` : "none",
+        transition: "box-shadow 0.25s",
       }}>
         {icon}
       </div>
@@ -46,11 +165,20 @@ function SocialRow({ href, icon, iconBg, iconGlow, platform, handle, delay }: So
         <div style={{ color: "#fff", fontWeight: 600, fontSize: "15px", lineHeight: 1.3 }}>{platform}</div>
         <div style={{ color: "rgba(255,255,255,0.4)", fontSize: "13px", marginTop: "2px" }}>{handle}</div>
       </div>
-      <ChevronRight size={17} color="rgba(255,255,255,0.25)" style={{ flexShrink: 0 }} />
+      <ChevronRight
+        size={17}
+        style={{
+          flexShrink: 0,
+          color: hovered ? "rgba(74,222,128,0.7)" : "rgba(255,255,255,0.22)",
+          transition: "color 0.2s, transform 0.2s",
+          transform: hovered ? "translateX(3px)" : "none",
+        }}
+      />
     </a>
   );
 }
 
+/* ── Main page ──────────────────────────────────────────── */
 export default function App() {
   return (
     <div style={{
@@ -59,23 +187,22 @@ export default function App() {
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      justifyContent: "flex-start",
       padding: "64px 20px 48px",
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       position: "relative",
-      overflow: "hidden",
     }}>
 
-      {/* Subtle ambient glow behind content — not a bubble, just a distant light */}
+      <ParticleCanvas />
+
+      {/* Faint top ambient */}
       <div style={{
-        position: "absolute",
-        top: "0",
-        left: "50%",
+        position: "fixed",
+        top: 0, left: "50%",
         transform: "translateX(-50%)",
-        width: "600px",
-        height: "300px",
-        background: "radial-gradient(ellipse at top, rgba(74,222,128,0.04) 0%, transparent 70%)",
+        width: "700px", height: "260px",
+        background: "radial-gradient(ellipse at top, rgba(74,222,128,0.05) 0%, transparent 70%)",
         pointerEvents: "none",
+        zIndex: 0,
       }} />
 
       <div style={{
@@ -88,39 +215,32 @@ export default function App() {
         zIndex: 1,
       }}>
 
-        {/* Profile picture */}
-        <div className="fade-in-1" style={{ marginBottom: "20px" }}>
+        {/* Profile picture with spinning rainbow border */}
+        <div className="fade-in-1 pfp-outer" style={{ marginBottom: "20px" }}>
+          <div className="pfp-spin-bg" />
           <img
             src={`${BASE}pfp.png`}
             alt="Bean"
-            className="pfp-ring"
-            style={{
-              width: "112px",
-              height: "112px",
-              borderRadius: "24px",
-              objectFit: "cover",
-              display: "block",
-            }}
+            className="pfp-img"
           />
         </div>
 
-        {/* Name */}
-        <h1 className="fade-in-2" style={{
-          color: "#fff",
-          fontWeight: 700,
-          fontSize: "28px",
-          margin: "0 0 6px",
+        {/* Name with animated gradient */}
+        <h1 className="fade-in-2 name-gradient" style={{
+          fontWeight: 800,
+          fontSize: "30px",
+          margin: "0 0 8px",
           letterSpacing: "-0.5px",
         }}>
           Bean
         </h1>
 
-        {/* Status + subtitle */}
+        {/* Status dot + typewriter subtitle */}
         <div className="fade-in-2" style={{
           display: "flex",
           alignItems: "center",
-          gap: "6px",
-          marginBottom: "18px",
+          gap: "7px",
+          marginBottom: "20px",
         }}>
           <span className="status-dot" />
           <p style={{
@@ -131,17 +251,17 @@ export default function App() {
             textTransform: "uppercase",
             margin: 0,
           }}>
-            Minecraft Content Creator &amp; Web Developer
+            <Typewriter text="Minecraft Content Creator & Web Developer" delay={400} speed={36} />
           </p>
         </div>
 
         {/* Bio */}
         <p className="fade-in-3" style={{
-          color: "rgba(255,255,255,0.5)",
+          color: "rgba(255,255,255,0.48)",
           fontSize: "14px",
-          lineHeight: 1.65,
+          lineHeight: 1.7,
           textAlign: "center",
-          margin: "0 0 24px",
+          margin: "0 0 26px",
           maxWidth: "360px",
         }}>
           I make videos around survival Minecraft and cool redstone &amp; command block contraptions. I also build websites and write code.
@@ -153,7 +273,7 @@ export default function App() {
           flexWrap: "wrap",
           gap: "8px",
           justifyContent: "center",
-          marginBottom: "36px",
+          marginBottom: "38px",
         }}>
           <Tag label="Minecraft Survival" />
           <Tag label="Redstone" />
@@ -162,7 +282,7 @@ export default function App() {
           <Tag label="Programmer" />
         </div>
 
-        {/* Divider with label */}
+        {/* Divider */}
         <div className="fade-in-4" style={{
           width: "100%",
           display: "flex",
@@ -171,23 +291,17 @@ export default function App() {
           marginBottom: "20px",
         }}>
           <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
-          <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.2)", letterSpacing: "1px", textTransform: "uppercase" }}>Socials</span>
+          <span style={{ fontSize: "11px", color: "rgba(255,255,255,0.18)", letterSpacing: "1px", textTransform: "uppercase" }}>Socials</span>
           <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
         </div>
 
         {/* Social rows */}
-        <div className="fade-in-4" style={{
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          marginBottom: "28px",
-        }}>
+        <div className="fade-in-4" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "10px", marginBottom: "28px" }}>
           <SocialRow
             href="https://www.youtube.com/@YourOrdinaryBean"
             icon={<FaYoutube />}
             iconBg="#FF0000"
-            iconGlow="rgba(255,0,0,0.35)"
+            iconGlow="rgba(255,0,0,0.5)"
             platform="YouTube"
             handle="@YourOrdinaryBean"
           />
@@ -202,7 +316,7 @@ export default function App() {
             href="https://discord.gg/yuqeZK7xSu"
             icon={<FaDiscord />}
             iconBg="#5865F2"
-            iconGlow="rgba(88,101,242,0.35)"
+            iconGlow="rgba(88,101,242,0.5)"
             platform="Discord Server"
             handle="Bean & Co."
           />
@@ -213,7 +327,7 @@ export default function App() {
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          color: "rgba(255,255,255,0.4)",
+          color: "rgba(255,255,255,0.38)",
           fontSize: "13px",
           marginBottom: "48px",
           padding: "10px 18px",
@@ -227,7 +341,7 @@ export default function App() {
 
         {/* Footer */}
         <p className="fade-in-6" style={{
-          color: "rgba(255,255,255,0.15)",
+          color: "rgba(255,255,255,0.13)",
           fontSize: "12px",
           letterSpacing: "0.3px",
         }}>
