@@ -137,9 +137,7 @@ export default function App() {
           textAlign: "center",
           margin: "0 0 22px",
           maxWidth: "360px",
-        }}>
-          I make videos around survival Minecraft and cool redstone &amp; command block contraptions. I also build websites and write code.
-        </p>
+        }}>I make videos around survival Minecraft and cool redstone & command block contraptions. I also build websites and write codeslop.</p>
 
         {/* Tags */}
         <div style={{
