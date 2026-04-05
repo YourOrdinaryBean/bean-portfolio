@@ -220,9 +220,7 @@ export default function App() {
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       position: "relative",
     }}>
-
       <ParticleCanvas />
-
       {/* Faint top ambient */}
       <div style={{
         position: "fixed",
@@ -233,7 +231,6 @@ export default function App() {
         pointerEvents: "none",
         zIndex: 0,
       }} />
-
       <div style={{
         width: "100%",
         maxWidth: "440px",
@@ -292,9 +289,7 @@ export default function App() {
           textAlign: "center",
           margin: "0 0 26px",
           maxWidth: "360px",
-        }}>
-          I make videos around survival Minecraft and cool redstone &amp; command block contraptions. I also build websites and write code.
-        </p>
+        }}>I make videos around survival Minecraft and cool redstone stuff. I also build websites and write code slop.</p>
 
         {/* Tags */}
         <div className="fade-in-3" style={{
