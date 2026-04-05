@@ -44,8 +44,9 @@ body {
 .pfp-spin-bg {
   position: absolute;
   inset: -30px;
-  background: conic-gradient(from 0deg, #4ade80, #60a5fa, #a855f7, #f472b6, #fb923c, #4ade80);
-  animation: spin 3.5s linear infinite;
+  background: conic-gradient(from 0deg, #052e16, #166534, #4ade80, #166534, #052e16, #166534, #4ade80, #166534, #052e16);
+  animation: spin 8s linear infinite;
+  opacity: 0.6;
 }
 
 .pfp-img {
