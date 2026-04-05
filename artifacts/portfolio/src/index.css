@@ -72,11 +72,11 @@ body {
 
 .name-gradient {
   background: linear-gradient(90deg, #064e3b, #10b981, #67e8f9, #a5f3fc, #10b981, #064e3b);
-  background-size: 300% auto;
+  background-size: 200% auto;
+  background-repeat: repeat-x;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradient-pan 5s ease infinite;
 }
 
 /* ── Typewriter cursor blink ─────────────── */

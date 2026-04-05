@@ -98,6 +98,32 @@ function Typewriter({ text, delay = 600, speed = 38 }: { text: string; delay?: n
   );
 }
 
+/* ── One-direction gradient scroll via JS ───────────────── */
+function useGradientScroll(ref: React.RefObject<HTMLElement>, speed = 28) {
+  useEffect(() => {
+    let pos = 0;
+    let last = 0;
+    let animId: number;
+
+    const tick = (now: number) => {
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      pos -= speed * dt; // move left → gradient appears to flow right
+
+      if (ref.current) {
+        const tileW = ref.current.offsetWidth * 2; // background-size: 200%
+        if (pos < -tileW * 20) pos += tileW; // prevent float drift, stays seamless
+        ref.current.style.backgroundPositionX = `${pos}px`;
+      }
+
+      animId = requestAnimationFrame(tick);
+    };
+
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
+  }, [ref, speed]);
+}
+
 /* ── Tag pill ───────────────────────────────────────────── */
 function Tag({ label }: { label: string }) {
   return <span className="tag-pill">{label}</span>;
@@ -180,6 +206,9 @@ function SocialRow({ href, icon, iconBg, iconGlow, platform, handle }: SocialRow
 
 /* ── Main page ──────────────────────────────────────────── */
 export default function App() {
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  useGradientScroll(nameRef);
+
   return (
     <div style={{
       minHeight: "100vh",
@@ -226,7 +255,7 @@ export default function App() {
         </div>
 
         {/* Name with animated gradient */}
-        <h1 className="fade-in-2 name-gradient" style={{
+        <h1 ref={nameRef} className="fade-in-2 name-gradient" style={{
           fontWeight: 800,
           fontSize: "30px",
           margin: "0 0 8px",
