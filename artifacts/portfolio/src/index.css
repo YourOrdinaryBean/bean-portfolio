@@ -65,13 +65,18 @@ body {
   100% { background-position: 0% 50%; }
 }
 
+@keyframes gradient-scroll {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
 .name-gradient {
   background: linear-gradient(90deg, #064e3b, #10b981, #67e8f9, #a5f3fc, #10b981, #064e3b);
-  background-size: 400% auto;
+  background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradient-pan 5s linear infinite;
+  animation: gradient-scroll 4s linear infinite;
 }
 
 /* ── Typewriter cursor blink ─────────────── */
