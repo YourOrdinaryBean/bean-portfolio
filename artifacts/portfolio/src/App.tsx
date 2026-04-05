@@ -299,7 +299,7 @@ export default function App() {
           justifyContent: "center",
           marginBottom: "38px",
         }}>
-          <Tag label="Minecraft Survival" />
+          <Tag label="Minecraft" />
           <Tag label="Redstone" />
           <Tag label="Command Blocks" />
           <Tag label="Web Dev" />
